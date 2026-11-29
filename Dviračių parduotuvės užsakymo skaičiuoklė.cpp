@@ -131,6 +131,33 @@ void spausdintiKategorijuSumas(ostream& out, string kategorijos[], double kainos
         << kategorijosSuma(kategorijos, kainos, kiekiai, n, KATEGORIJOS[k]) << " EUR\n";
 }
 
+void spausdintiAtaskaita(ostream& out, string kategorijos[], string pavadinimai[],
+    double kainos[], int kiekiai[], int n) {
+    out << "DVIRACIU PARDUOTUVES UZSAKYMO ATASKAITA\n\n";
+    spausdintiLentele(out, kategorijos, pavadinimai, kainos, kiekiai, n, "");
+    out << "\nVISO UZSAKYMO SUMOS\n";
+    spausdintiVisoSumas(out, kainos, kiekiai, n);
+    out << "\nKATEGORIJU SUVESTINE (moketina suma)\n";
+    spausdintiKategorijuSumas(out, kategorijos, kainos, kiekiai, n);
+}
+
+bool issaugotiAtaskaita(string failoVardas, string kategorijos[], string pavadinimai[],
+    double kainos[], int kiekiai[], int n) {
+    ofstream fout(failoVardas);
+    if (!fout) {
+        cout << "Klaida: nepavyko atidaryti failo " << failoVardas << " rasymui.\n";
+        return false;
+    }
+    fout << fixed << setprecision(2);
+    spausdintiAtaskaita(fout, kategorijos, pavadinimai, kainos, kiekiai, n);
+    fout.close();
+    if (!fout) {
+        cout << "Klaida: nepavyko irasyti duomenu i faila " << failoVardas << ".\n";
+        return false;
+    }
+    return true;
+}
+
 int ivestiSkaiciu(int nuo, int iki) {
     int x;
     while (true) {
@@ -200,8 +227,11 @@ int main() {
             spausdintiKategorijuSumas(cout, kategorijos, kainos, kiekiai, n);
             break;
         case 5:
+            spausdintiAtaskaita(cout, kategorijos, pavadinimai, kainos, kiekiai, n);
+            break;
         case 6:
-            cout << "Si funkcija dar neparuosta.\n";
+            if (issaugotiAtaskaita("ataskaita.txt", kategorijos, pavadinimai, kainos, kiekiai, n))
+                cout << "Ataskaita issaugota faile ataskaita.txt.\n";
             break;
         case 7:
             cout << "Programa baigta.\n";
