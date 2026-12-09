@@ -12,9 +12,9 @@ struct menuItemType {
 };
 
 bool getData(vector<menuItemType> &menuList) {
-    ifstream fin("meniu.txt");
+    ifstream fin("menu.txt");
     if (!fin) {
-        cout << "Klaida: nepavyko atidaryti failo meniu.txt.\n";
+        cout << "Klaida: nepavyko atidaryti failo menu.txt.\n";
         return false;
     }
     string antraste;
@@ -45,5 +45,32 @@ int main() {
         return 1;
 
     showMenu(menuList);
+
+    int n = menuList.size();
+    vector<int> porcijos(n, 0);
+    int nr, kiek;
+
+    do {
+        cout << "\nPatiekalo numeris (0 - baigti): ";
+        cin >> nr;
+        while (nr < 0 || nr > n) {
+            cout << "Neteisingas patiekalo numeris. Iveskite skaiciu nuo 0 iki " << n << ": ";
+            cin >> nr;
+        }
+        if (nr != 0) {
+            cout << "Porciju skaicius: ";
+            cin >> kiek;
+            while (kiek <= 0) {
+                cout << "Porciju skaicius turi buti teigiamas. Iveskite skaiciu nuo 1: ";
+                cin >> kiek;
+            }
+            porcijos[nr - 1] += kiek;
+        }
+    } while (nr != 0);
+
+    cout << "\nJusu uzsakymas:\n";
+    for (int i = 0; i < n; i++)
+        if (porcijos[i] > 0)
+            cout << porcijos[i] << " x " << menuList[i].menuItem << "\n";
     return 0;
 }
