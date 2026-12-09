@@ -12,9 +12,9 @@ struct menuItemType {
 };
 
 bool getData(vector<menuItemType> &menuList) {
-    ifstream fin("menu.txt");
+    ifstream fin("meniu.txt");
     if (!fin) {
-        cout << "Klaida: nepavyko atidaryti failo menu.txt.\n";
+        cout << "Klaida: nepavyko atidaryti failo meniu.txt.\n";
         return false;
     }
     string antraste;
@@ -35,6 +35,34 @@ void showMenu(vector<menuItemType> menuList) {
         cout << right << setw(2) << i + 1 << ". " << left << setw(40) << menuList[i].menuItem
              << right << setw(5) << menuList[i].menuPrice << " EUR\n";
     cout << "\nIveskite patiekalo numeri ir porciju skaiciu. Baigti - iveskite 0.\n";
+}
+
+void rasytiSaskaita(ostream &out, vector<menuItemType> menuList, vector<int> porcijos) {
+    double tarpine = 0;
+    out << fixed << setprecision(2);
+    out << "Sveiki atvyke i restorana \"Rytine kava\"\n\n";
+    for (int i = 0; i < (int)menuList.size(); i++) {
+        if (porcijos[i] > 0) {
+            double suma = porcijos[i] * menuList[i].menuPrice;
+            tarpine += suma;
+            out << left << setw(3) << porcijos[i] << setw(38) << menuList[i].menuItem
+                << right << setw(6) << suma << " EUR\n";
+        }
+    }
+    double mokesciai = tarpine * 0.21;
+    out << "\n" << left << setw(41) << "Tarpine suma" << right << setw(6) << tarpine << " EUR\n";
+    out << left << setw(41) << "Mokesciai (21%)" << right << setw(6) << mokesciai << " EUR\n";
+    out << left << setw(41) << "Galutine suma" << right << setw(6) << tarpine + mokesciai << " EUR\n";
+}
+
+void printCheck(vector<menuItemType> menuList, vector<int> porcijos) {
+    cout << "\n";
+    rasytiSaskaita(cout, menuList, porcijos);
+
+    ofstream fout("receipt.txt");
+    rasytiSaskaita(fout, menuList, porcijos);
+    fout.close();
+    cout << "\nSaskaita issaugota faile receipt.txt.\n";
 }
 
 int main() {
@@ -68,9 +96,6 @@ int main() {
         }
     } while (nr != 0);
 
-    cout << "\nJusu uzsakymas:\n";
-    for (int i = 0; i < n; i++)
-        if (porcijos[i] > 0)
-            cout << porcijos[i] << " x " << menuList[i].menuItem << "\n";
+    printCheck(menuList, porcijos);
     return 0;
 }
